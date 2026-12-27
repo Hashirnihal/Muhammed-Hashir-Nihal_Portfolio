@@ -1,0 +1,118 @@
+# Hashir Nihal - professional portfolio
+
+A dark-first, responsive portfolio covering enterprise frontend development, AI innovation, design systems, UX engineering, leadership, and recognition.
+
+**Live:** https://muhammed-hashir-nihal-portfolio.netlify.app/
+
+## Architecture
+
+The existing vanilla HTML/CSS/JavaScript architecture is preserved. A small Node.js build generates static HTML from reusable templates and one public content source. There is no client-side framework, runtime package dependency, database, or server-side service.
+
+- [content/portfolio.mjs](content/portfolio.mjs): editable public profile, project descriptions, skills, timeline, awards, and resume content.
+- [scripts/components.mjs](scripts/components.mjs): reusable templates and page rendering.
+- [scripts/build.mjs](scripts/build.mjs): static pages, responsive WebP portraits, social image, two-page PDF resume, sitemap, and CSP headers.
+- [public/styles.css](public/styles.css): responsive components and dark/light theme tokens.
+- [public/app.js](public/app.js): progressive enhancements, demo filtering, tabs, recognition dialogs, clipboard handling, and resume downloads.
+- [public/theme.js](public/theme.js): early theme restoration to avoid a theme flash.
+- [tests](tests): content validation and Playwright browser/accessibility regression tests.
+
+Build-only dependencies: Sharp for images and PDFKit for the resume. Playwright and axe are development/testing tools. Content and case studies remain accessible without JavaScript.
+
+## Setup and preview
+
+Use Node.js 22 or later.
+
+```powershell
+npm ci
+npm run build
+npm run dev
+```
+
+Open `http://127.0.0.1:4186`. The preview binds to loopback only.
+
+For another port:
+
+```powershell
+$env:PORT = "4187"
+npm run dev
+```
+
+Re-run `npm run build` after editing content or templates. Refresh the browser after CSS/JavaScript changes. Generated HTML is output, not the editing source.
+
+## Editing content
+
+Update [content/portfolio.mjs](content/portfolio.mjs), then build.
+
+Six selected projects have a problem, role, engineering approach, result, and optional public evidence links. Additional experience uses concise summaries. Stable route IDs preserve existing bookmarks while visible enterprise titles use general descriptions. Use HTTPS evidence links only. Do not add inferred metrics, historical decisions, or release-completion claims.
+
+The home page has five main sections: About, Work, Experience (including recognition), Skills, and Contact. Six selected projects are expanded on desktop; mobile starts with three and a native disclosure for the other three. Other experience is a collapsible one-line list. Without JavaScript, all six selected cards remain visible. Skills and timeline tabs wrap on mobile and support arrow keys, Home, and End.
+
+The `/demo/` page is an original, interactive component dashboard with explicitly fictional data, search, a status filter, and empty-state recovery. It is not an ABB interface. All rows remain readable without JavaScript.
+
+### Photos and evidence
+
+The portrait is sourced from Hashir's original portfolio. Replace [public/assets/hashir.jpg](public/assets/hashir.jpg) with an authorized photo and rebuild; 480px and 960px WebP variants are generated automatically.
+
+Recognition includes authentic Pinnacle Innovation, Rising Star, and Accelerator certificates, plus team appreciation, sourced from Hashir's LinkedIn posts with his permission. Awards without images remain text-only; no empty photo placeholders are rendered. To add an approved photograph:
+
+1. Put the optimized image in `public/assets`.
+2. Set the award's `photo` to a root-relative asset path such as `/assets/pinnacle-photo.webp`.
+3. Provide `photoAlt`, an accurate `caption`, an HTTPS `source` post, and a concise `resumeLabel`.
+4. Rebuild and check the gallery and dialog on mobile.
+
+Diagrams are labeled concept maps. The public UI pattern lab is independent of the enterprise work. The tree-cutting research case study links to its DOI; the title and authors were checked against Crossref publication metadata. Its GitHub repository contains only an overview, so it is not advertised as inspectable source code.
+
+### Logo and browser icons
+
+The custom H monogram uses a geometric letterform with a lime diagonal detail. The header, footer, and browser tab share [public/favicon.svg](public/favicon.svg), with no font dependency. The build generates a 32px PNG favicon fallback and a 180px Apple touch icon from that same artwork. All pages use versioned icon URLs to refresh previously cached browser icons; increment the `v` value in the shared template when replacing the artwork.
+
+### Resume
+
+The build creates [public/assets/Hashir-Nihal-Resume.pdf](public/assets/Hashir-Nihal-Resume.pdf) and a readable `/resume/` page from the same public profile. This is a new portfolio-generated resume, not a copy of the old Google Drive document. Public contact information is limited to email and LinkedIn, as requested.
+
+Edit the `resume`, `skills`, `awards`, and `foundations` exports to update it. Check the PDF's pagination after substantial changes. The tests currently require a two-page document.
+
+## Public disclosure and content accuracy
+
+The 2026 professional content was supplied by Hashir. Earlier employment, education, and academic projects came from the existing portfolio and LinkedIn. Neither the site nor its tooling independently certifies awards or achievements.
+
+The public version intentionally excludes internal endpoints, installation/configuration instructions, support mailboxes, private repository identifiers, sensitive component/field names, scan-level compliance findings, initiative numbers, framework upgrade versions, and proprietary security architecture. Do not add private code, customer data, tokens, internal screenshots, or unapproved documentation to this repository or its publish directory.
+
+Arcadia MCP and Design2Code MCP remain separate initiatives. Application modernization is described as staged work without exposing framework-version details. Do not infer measured outcomes from expected benefits or claim formal accessibility conformance from automated tests.
+
+Reconfirm employer approval before adding more detailed enterprise material. This is a personal portfolio, not an official ABB site.
+
+## Validation
+
+```powershell
+npx playwright install chromium
+npm run verify
+```
+
+`verify` runs the build, JavaScript/content checks, and browser tests. Tests cover desktop/mobile selected-work disclosures, the pattern lab, genuine recognition images and source links, dark/light themes, keyboard tabs, dialogs/focus return, PDF downloads, failure states, no-JavaScript fallback, page routes, overflow, readable labels, portrait/badge separation, and automated WCAG A/AA checks. The mobile homepage test also caps its initial document height at 10,000px at a 390px viewport.
+
+Automated accessibility checks are useful regression protection, not a complete conformance audit. Manually review focus visibility, readable content, assistive technology behavior, and newly added assets.
+
+The browser tests start and stop their own preview on port 4186. Stop a manually started preview on that port before running them. Tests do not reuse an unknown existing process.
+
+## Deployment
+
+[netlify.toml](netlify.toml) runs `npm run build` and publishes only `public`. Headers are generated into `public/_headers`, including hash-based JSON-LD CSP permissions. There are no external font or analytics requests.
+
+Existing Netlify site ID: `0d40efcb-526b-40b7-8099-6489742a4ef4`.
+
+```powershell
+npm run verify
+npx netlify-cli login
+npx netlify-cli deploy --dir public --no-build --site 0d40efcb-526b-40b7-8099-6489742a4ef4
+# Check the draft, then deliberately publish:
+npx netlify-cli deploy --dir public --no-build --prod --site 0d40efcb-526b-40b7-8099-6489742a4ef4
+```
+
+The explicit site ID prevents accidental creation of a different portfolio URL. Netlify retains prior deployments for rollback. Keep authentication in the CLI's credential store, never in source files.
+
+On a managed network that requires system certificate trust, Node supports `$env:NODE_USE_SYSTEM_CA = "1"`. Do not disable TLS validation.
+
+## Contact and privacy
+
+Email links open the visitor's email application; LinkedIn links open the public profile. No phone number, contact form, analytics, visitor database, or tracking cookie is published. The only stored browser preference is the selected theme. Clipboard or storage failures are surfaced to the visitor.

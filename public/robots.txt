@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://muhammed-hashir-nihal-portfolio.netlify.app/sitemap.xml
