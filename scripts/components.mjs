@@ -94,8 +94,9 @@ function awardDetails(award, modal = false) {
 export function homePage() {
   const body = `
   <section class="hero container" aria-labelledby="hero-title">
-    <div class="hero-copy"><div class="hero-intro"><span class="status-dot"></span> SOFTWARE ENGINEER AT ABB</div>
-      <h1 id="hero-title">${escape(profile.name)}<span class="accent">.</span></h1>
+    <div class="hero-copy">
+      <h1 id="hero-title">${escape(profile.fullName)}<span class="accent">.</span></h1>
+      <div class="hero-intro"><span class="status-dot"></span> SOFTWARE ENGINEER AT ABB</div>
       <p class="hero-subheading">${escape(profile.headline)}</p>
       <p class="hero-description">${escape(profile.summary)}</p>
       <p class="hero-location">${icon('pin')} Based in Bengaluru, from Kozhikode</p>

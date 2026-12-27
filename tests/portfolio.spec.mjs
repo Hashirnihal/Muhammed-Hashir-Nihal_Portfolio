@@ -136,6 +136,13 @@ test('pages are responsive, keyboard navigable, and free of runtime errors', asy
 
 test('recruiter view keeps location, readable labels, and a compact mobile page', async ({ page }, testInfo) => {
   await page.goto('/');
+  await expect(page.locator('#hero-title')).toHaveText('Muhammed Hashir Nihal.');
+  await expect(page.locator('.hero-intro')).toHaveText('SOFTWARE ENGINEER AT ABB');
+  const name = await page.locator('#hero-title').boundingBox();
+  const role = await page.locator('.hero-intro').boundingBox();
+  expect(role.y).toBeGreaterThanOrEqual(name.y + name.height);
+  await expect(page.locator('.portrait img')).toHaveCSS('filter', 'none');
+  expect(await page.locator('.portrait').evaluate(node => getComputedStyle(node, '::after').content)).toBe('none');
   await expect(page.locator('.hero-location')).toBeVisible();
   await expect(page.locator('.hero-location')).toContainText('Based in Bengaluru');
   await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);

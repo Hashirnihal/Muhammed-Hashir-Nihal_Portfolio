@@ -53,6 +53,8 @@ The `/demo/` page is an original, interactive component dashboard with explicitl
 
 The portrait is sourced from Hashir's original portfolio. Replace [public/assets/hashir.jpg](public/assets/hashir.jpg) with an authorized photo and rebuild; 480px and 960px WebP variants are generated automatically.
 
+The hero displays the full name above the ABB role. The portrait retains its original colors, without a grayscale filter or darkening overlay.
+
 Recognition includes authentic Pinnacle Innovation, Rising Star, and Accelerator certificates, plus team appreciation, sourced from Hashir's LinkedIn posts with his permission. Awards without images remain text-only; no empty photo placeholders are rendered. To add an approved photograph:
 
 1. Put the optimized image in `public/assets`.
