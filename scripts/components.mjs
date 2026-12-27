@@ -89,7 +89,7 @@ export function layout({ title, description = profile.bio, path = '/', body, hom
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101216"><meta name="color-scheme" content="dark light">
   <title>${escape(pageTitle)}</title><meta name="description" content="${escape(description)}">
-  <meta name="author" content="${escape(profile.fullName)}">
+  <meta name="author" content="${escape(profile.fullName)}">${home ? '<meta name="google-site-verification" content="mUyN20-4NgTKZkKUArKE3qr8EtzFvfcUV6-WTLE86kg"><meta name="msvalidate.01" content="4CB3E41D6ED0F8C5A1D342C59BB97E4A">' : ''}
   <meta name="robots" content="${indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
   <link rel="canonical" href="${url}">
   <meta property="og:type" content="${isProfile ? 'profile' : 'website'}"><meta property="og:site_name" content="${escape(profile.fullName)}"><meta property="og:title" content="${escape(pageTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${profile.url}/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Muhammed Hashir Nihal - Software Engineer at ABB. Frontend, AI innovation, and design systems.">

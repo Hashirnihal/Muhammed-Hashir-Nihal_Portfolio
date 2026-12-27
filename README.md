@@ -107,7 +107,14 @@ The linked profile page provides short, visible answers with sources, rendered w
 
 These changes cannot guarantee indexing, AI citations, rankings, or rich results. Google does not require special AI-search markup; no FAQ rich-result eligibility is claimed. References: [Google AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), [ProfilePage documentation](https://developers.google.com/search/docs/appearance/structured-data/profile-page), and [OpenAI crawler documentation](https://developers.openai.com/api/docs/bots).
 
-After verifying site ownership, submit `https://muhammed-hashir-nihal-portfolio.netlify.app/sitemap.xml` through Google Search Console and Bing Webmaster Tools, and inspect the homepage and `/profile/`. Submission is an owner-account step, not performed by this build. Keep the same public name and portfolio link on LinkedIn and GitHub. Do not publish verification tokens or claim indexing before checking those services.
+After verifying site ownership, submit `https://muhammed-hashir-nihal-portfolio.netlify.app/sitemap.xml` through Google Search Console and Bing Webmaster Tools, and inspect the homepage and `/profile/`. Submission is an owner-account step, not performed by this build. Keep the same public name and portfolio link on LinkedIn and GitHub. Do not claim indexing before checking those services.
+
+The homepage emits Google's and Bing's public ownership-verification meta tags from [scripts/components.mjs](scripts/components.mjs). Keep them in place after verification so rebuilds preserve ownership. These tags are intentionally public; authentication tokens, passwords, and recovery codes must never be published.
+
+Submission status on 28 December 2026:
+- Google Search Console: ownership verified; `/sitemap.xml` accepted with **Success** and 27 discovered pages. The homepage was not yet indexed; a separate manual indexing request hit Google's daily quota. Retry that request after the quota resets, not repeatedly on the same day.
+- Bing Webmaster Tools: ownership verified directly by HTML tag, without granting Search Console access. Sitemap submission returned HTTP 500 ("An unexpected error occurred on the server side") on the initial attempt and one retry after refreshing. Retry submission later; it is not confirmed submitted.
+- The sitemap remains publicly accessible and advertised in `robots.txt`. Discovery and submission do not guarantee indexing or rankings.
 
 ## Deployment
 
