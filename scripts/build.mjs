@@ -6,13 +6,13 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import PDFDocument from 'pdfkit';
-import { profile, projects, categories, awards, skills, foundations, resume } from '../content/portfolio.mjs';
-import { homePage, projectPage, recognitionPage, resumePage, demoPage, notFoundPage } from './components.mjs';
+import { profile, projects, selectedProjects, categories, awards, skills, foundations, resume, profileAnswers } from '../content/portfolio.mjs';
+import { escape, homePage, profilePage, projectPage, recognitionPage, resumePage, demoPage, notFoundPage } from './components.mjs';
 import { validateContent } from './validate.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const output = resolve(root, 'public');
-validateContent({ profile, projects, categories, awards });
+validateContent({ profile, projects, categories, awards, profileAnswers });
 await mkdir(resolve(output, 'assets'), { recursive: true });
 
 for (const [size, filename] of [[32, 'favicon-32.png'], [180, 'apple-touch-icon.png']]) {
@@ -23,11 +23,12 @@ for (const width of [480, 960]) {
   await sharp(resolve(output, 'assets', 'hashir.jpg')).rotate().resize({ width }).webp({ quality: 82 }).toFile(resolve(output, 'assets', `hashir-${width}.webp`));
 }
 
-const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#101216"/><circle cx="1090" cy="100" r="370" fill="#191d2a"/><circle cx="1150" cy="20" r="220" fill="#262639"/><text x="85" y="126" fill="#c5efa1" font-family="Arial" font-size="23" letter-spacing="4">SOFTWARE ENGINEER AT ABB</text><text x="78" y="288" fill="#f3f3f1" font-family="Arial" font-size="112" font-weight="bold">Hashir Nihal<tspan fill="#c5efa1">.</tspan></text><text x="85" y="380" fill="#bec3cf" font-family="Arial" font-size="32">Frontend. AI innovation. Design systems.</text><path d="M85 454H1115" stroke="#3b414b"/><text x="85" y="519" fill="#c5efa1" font-family="Arial" font-size="22">ANGULAR / REACT / MCP / UX ENGINEERING</text></svg>`;
+const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#101216"/><circle cx="1090" cy="100" r="370" fill="#191d2a"/><circle cx="1150" cy="20" r="220" fill="#262639"/><text x="85" y="126" fill="#c5efa1" font-family="Arial" font-size="23" letter-spacing="4">SOFTWARE ENGINEER AT ABB</text><text x="78" y="288" fill="#f3f3f1" font-family="Arial" font-size="76" font-weight="bold">${escape(profile.fullName)}<tspan fill="#c5efa1">.</tspan></text><text x="85" y="380" fill="#bec3cf" font-family="Arial" font-size="32">Frontend. AI innovation. Design systems.</text><path d="M85 454H1115" stroke="#3b414b"/><text x="85" y="519" fill="#c5efa1" font-family="Arial" font-size="22">ANGULAR / REACT / MCP / UX ENGINEERING</text></svg>`;
 await sharp(Buffer.from(social)).png().toFile(resolve(output, 'assets', 'social-card.png'));
 
 const pages = [
   ['index.html', homePage()],
+  ['profile/index.html', profilePage()],
   ['recognition/index.html', recognitionPage()],
   ['resume/index.html', resumePage()],
   ['demo/index.html', demoPage()],
@@ -83,9 +84,11 @@ paragraph(profile.url, { link: profile.url });
 pdf.end();
 await finished(stream);
 
-const routes = ['/', '/recognition/', '/resume/', '/demo/', ...projects.map(project => `/projects/${project.id}/`)];
+const routes = ['/', '/profile/', '/recognition/', '/resume/', '/demo/', ...projects.map(project => `/projects/${project.id}/`)];
 await writeFile(resolve(output, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map(path => `<url><loc>${profile.url}${path}</loc></url>`).join('')}</urlset>\n`);
 await writeFile(resolve(output, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${profile.url}/sitemap.xml\n`);
+const primarySources = [...new Map(profileAnswers.flatMap(answer => answer.links).filter(link => !link.url.startsWith(profile.url)).map(link => [link.url, link])).values()];
+await writeFile(resolve(output, 'llms.txt'), `# ${profile.fullName}\n\n> ${profile.bio}\n\n${profile.disclaimer}\n\n## Profile\n\n- [Portfolio](${profile.url}/): Selected work and professional background.\n- [Profile and answers](${profile.url}/profile/): Short, sourced answers about his work, awards, research, education, and contact details.\n- [Career summary](${profile.url}/resume/): Experience, education, and skills.\n- [Recognition](${profile.url}/recognition/): Original certificates and public announcements.\n\n## Selected work\n\n${selectedProjects.map(project => `- [${project.title}](${profile.url}/projects/${project.id}/): ${project.summary}`).join('\n')}\n\n## Public sources\n\n${primarySources.map(link => `- [${link.label}](${link.url})`).join('\n')}\n`, 'utf8');
 
 // Hash JSON-LD per page rather than permitting arbitrary inline scripts.
 const hashes = new Set();

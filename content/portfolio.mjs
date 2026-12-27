@@ -6,6 +6,7 @@ export const profile = {
   organization: 'ABB',
   headline: 'I build design-system tools that help developers ship consistent UI.',
   summary: 'Frontend engineer working with Angular, React, and AI-assisted developer tools at ABB.',
+  bio: 'Muhammed Hashir Nihal is a Software Engineer at ABB in Bengaluru, working on Angular, React, design systems, and AI-assisted developer tools.',
   about: [
     'I build enterprise interfaces and the shared tools behind them. My work connects frontend engineering, reusable components, and AI-assisted development.',
     'At ABB, I work with Arcadia, our shared design system, and Model Context Protocol (MCP), a way to give AI assistants access to useful tools and context.'
@@ -15,6 +16,7 @@ export const profile = {
   availability: 'Open to conversations about frontend engineering, design systems, and AI developer tools.',
   email: 'muhammedhashirnihal@gmail.com',
   linkedin: 'https://www.linkedin.com/in/muhammed-hashir-nihal/',
+  github: 'https://github.com/Hashirnihal',
   url: 'https://muhammed-hashir-nihal-portfolio.netlify.app',
   resume: '/assets/Hashir-Nihal-Resume.pdf',
   disclaimer: 'Personal portfolio, not an official ABB website. Enterprise work is summarized without confidential code, interfaces, configuration, or customer information.'
@@ -220,3 +222,41 @@ export const resume = {
   ],
   publication: 'First author: Real-Time Tree Cutting Detection for Surveillance Using YOLO. With Sanjay S. Bankapur, ASSIC 2025. DOI: 10.1109/ASSIC64892.2025.11158650.'
 };
+
+export const profileAnswers = [
+  {
+    id: 'identity', question: 'Who is Muhammed Hashir Nihal?',
+    answer: `${profile.bio} He also uses the name Hashir Nihal.`,
+    links: [{ label: 'LinkedIn profile', url: profile.linkedin }, { label: 'GitHub profile', url: profile.github }]
+  },
+  {
+    id: 'specialization', question: 'What does he specialize in?',
+    answer: 'His work spans frontend development with Angular, React, and TypeScript; reusable design-system components; and Model Context Protocol (MCP) tooling for AI-assisted developer workflows.',
+    links: [{ label: 'Selected engineering work', url: `${profile.url}/#work` }]
+  },
+  {
+    id: 'mcp', question: 'What is his work on Arcadia MCP and Design2Code?',
+    answer: 'Arcadia is ABB\'s shared design system. His Arcadia MCP work connects component knowledge and implementation guidance to coding assistants. He also developed and maintained design-to-code MCP tooling and presented the team\'s Design2Code use case at ABB Accelerator in June 2026.',
+    links: [{ label: 'Arcadia MCP case study', url: `${profile.url}/projects/arcadia-mcp/` }, { label: 'Accelerator announcement and certificate', url: sources.accelerator }]
+  },
+  {
+    id: 'recognition', question: 'Which ABB awards has he received?',
+    answer: 'He received the Rising Star award from ABB Process Automation Digital in October 2025 and the Pinnacle Innovation Award from ABB Automation Digital on 12 October 2026.',
+    links: [{ label: 'Rising Star announcement', url: sources.risingStar }, { label: 'Pinnacle Innovation announcement', url: sources.pinnacle }, { label: 'Original recognition images', url: `${profile.url}/recognition/` }]
+  },
+  {
+    id: 'research', question: 'Has he published research?',
+    answer: resume.publication,
+    links: [{ label: 'Published paper and DOI', url: sources.paper }, { label: 'Research announcement', url: sources.research }]
+  },
+  {
+    id: 'education', question: 'What is his educational background?',
+    answer: 'He completed an M.Tech in Computer Science and Engineering at NIT Puducherry (2023-2025) and a B.Tech in Information Technology at MEA Engineering College (2019-2023).',
+    links: [{ label: 'Education and career summary', url: `${profile.url}/resume/` }]
+  },
+  {
+    id: 'location-contact', question: 'Where is he based, and how can he be contacted?',
+    answer: `He is based in Bengaluru, India, and is from Kozhikode, Kerala. Contact him at ${profile.email} or through LinkedIn about frontend engineering, design systems, and AI developer tools.`,
+    links: [{ label: 'Contact details', url: `${profile.url}/#contact` }, { label: 'LinkedIn profile', url: profile.linkedin }]
+  }
+];

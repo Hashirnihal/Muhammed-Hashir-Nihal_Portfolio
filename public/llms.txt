@@ -1,0 +1,31 @@
+# Muhammed Hashir Nihal
+
+> Muhammed Hashir Nihal is a Software Engineer at ABB in Bengaluru, working on Angular, React, design systems, and AI-assisted developer tools.
+
+Personal portfolio, not an official ABB website. Enterprise work is summarized without confidential code, interfaces, configuration, or customer information.
+
+## Profile
+
+- [Portfolio](https://muhammed-hashir-nihal-portfolio.netlify.app/): Selected work and professional background.
+- [Profile and answers](https://muhammed-hashir-nihal-portfolio.netlify.app/profile/): Short, sourced answers about his work, awards, research, education, and contact details.
+- [Career summary](https://muhammed-hashir-nihal-portfolio.netlify.app/resume/): Experience, education, and skills.
+- [Recognition](https://muhammed-hashir-nihal-portfolio.netlify.app/recognition/): Original certificates and public announcements.
+
+## Selected work
+
+- [Arcadia MCP Server](https://muhammed-hashir-nihal-portfolio.netlify.app/projects/arcadia-mcp/): Design-system knowledge inside the coding workflow: component APIs, design tokens, and implementation guidance for AI assistants.
+- [Design2Code MCP](https://muhammed-hashir-nihal-portfolio.netlify.app/projects/design2code/): Connecting design intent to reusable frontend implementation through Figma inputs, design-system context, and AI-assisted workflows.
+- [Shared design-system engineering](https://muhammed-hashir-nihal-portfolio.netlify.app/projects/arcadia-design-system/): Reusable components, Storybook documentation, and Figma Code Connect work for a shared design-system foundation.
+- [Enterprise dashboard engineering](https://muhammed-hashir-nihal-portfolio.netlify.app/projects/gcp100/): Dashboard development, micro frontend integration, API-connected screens, and dark-theme support.
+- [Angular application modernization](https://muhammed-hashir-nihal-portfolio.netlify.app/projects/glo/): Staged framework upgrades, dependency compatibility, license review, and charting-library evaluation.
+- [Real-time tree-cutting detection](https://muhammed-hashir-nihal-portfolio.netlify.app/projects/tree-cutting-detection/): First-author research on YOLO-based detection of tree-cutting activity for surveillance and environmental protection.
+
+## Public sources
+
+- [LinkedIn profile](https://www.linkedin.com/in/muhammed-hashir-nihal/)
+- [GitHub profile](https://github.com/Hashirnihal)
+- [Accelerator announcement and certificate](https://www.linkedin.com/posts/muhammed-hashir-nihal_certificate-ugcPost-7481216199004004352-5yya/)
+- [Rising Star announcement](https://www.linkedin.com/posts/muhammed-hashir-nihal_abb-risingstar-recognition-ugcPost-7384934979635462146-esJJ/)
+- [Pinnacle Innovation announcement](https://www.linkedin.com/posts/muhammed-hashir-nihal_abb-pinnacleinnovationaward-innovation-share-7515407165872979968-OLKa/)
+- [Published paper and DOI](https://doi.org/10.1109/ASSIC64892.2025.11158650)
+- [Research announcement](https://www.linkedin.com/posts/muhammed-hashir-nihal_ieee-research-yolo-share-7374630074454765568-2Qcq/)

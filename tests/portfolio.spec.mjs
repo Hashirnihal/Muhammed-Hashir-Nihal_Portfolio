@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { projects, selectedProjects, awards } from '../content/portfolio.mjs';
+import { projects, selectedProjects, awards, profileAnswers } from '../content/portfolio.mjs';
 
 test('selected work is concise with expandable experience and an immediate contact route', async ({ page }, testInfo) => {
   await page.goto('/');
@@ -168,7 +168,7 @@ test('light and dark UI and a representative case study pass automated accessibi
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(results.violations, JSON.stringify(results.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) })))).toEqual([]);
   }
-  for (const route of ['/projects/arcadia-mcp/', '/demo/', '/recognition/']) {
+  for (const route of ['/projects/arcadia-mcp/', '/demo/', '/recognition/', '/profile/']) {
     await page.goto(route);
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(results.violations, route).toEqual([]);
@@ -194,7 +194,7 @@ test('the H identity loads consistently and the header logo returns home', async
 });
 
 test('all generated routes and assets resolve, and missing routes show an honest 404', async ({ request, page }) => {
-  for (const path of ['/resume/', '/recognition/', '/demo/', '/assets/hashir-480.webp', '/assets/hashir-960.webp', '/assets/social-card.png', '/assets/Hashir-Nihal-Resume.pdf', ...awards.filter(a => a.photo).map(a => a.photo), ...projects.map(p => `/projects/${p.id}/`)]) {
+  for (const path of ['/resume/', '/recognition/', '/demo/', '/profile/', '/llms.txt', '/robots.txt', '/sitemap.xml', '/assets/hashir-480.webp', '/assets/hashir-960.webp', '/assets/social-card.png', '/assets/Hashir-Nihal-Resume.pdf', ...awards.filter(a => a.photo).map(a => a.photo), ...projects.map(p => `/projects/${p.id}/`)]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
   }
@@ -211,6 +211,19 @@ test('core content, case studies and resume remain usable without JavaScript', a
   await page.goto('http://127.0.0.1:4186/');
   await expect(page.locator('#work .project-card:visible')).toHaveCount(selectedProjects.length);
   await expect(page.locator('.theme-toggle')).toBeHidden();
+  await page.getByRole('link', { name: 'Profile & answers' }).click();
+  for (const answer of profileAnswers) {
+    await expect(page.getByRole('heading', { name: answer.question, exact: true })).toBeVisible();
+    await expect(page.locator(`#${answer.id} > p`)).toHaveText(answer.answer);
+  }
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBeTruthy();
+  }
+  await page.getByRole('link', { name: 'Education and career summary', exact: true }).click();
+  await expect(page).toHaveURL('http://127.0.0.1:4186/resume/');
+  await page.goBack();
+  await page.getByRole('link', { name: 'Back to portfolio', exact: true }).click();
   await page.getByRole('link', { name: 'Arcadia MCP Server', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'My role', exact: true })).toBeVisible();
   await page.goto('http://127.0.0.1:4186/demo/');

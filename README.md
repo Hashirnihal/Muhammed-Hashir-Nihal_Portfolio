@@ -97,6 +97,18 @@ Automated accessibility checks are useful regression protection, not a complete 
 
 The browser tests start and stop their own preview on port 4186. Stop a manually started preview on that port before running them. Tests do not reuse an unknown existing process.
 
+## Search, GEO, and AEO
+
+The homepage and `/profile/` use connected `Person`, `ProfilePage`, and `WebSite` JSON-LD with stable entity IDs, the full name, LinkedIn/GitHub identity links, skills, education, and verified awards. Other routes use page-specific `WebPage` data; case studies cite their public evidence. Canonical URLs, full-name titles, Open Graph/Twitter previews, and the generated sitemap support conventional discovery.
+
+The linked profile page provides short, visible answers with sources, rendered without JavaScript. Edit `profile.bio` and `profileAnswers` in [content/portfolio.mjs](content/portfolio.mjs) when facts change. Keep answers consistent with the case studies and original public evidence; do not invent metrics or qualifications.
+
+`llms.txt` is an optional, generated plain-text source index, not an established ranking signal or a substitute for crawlable HTML. The existing `robots.txt` wildcard policy is unchanged: it allows search crawlers, including Googlebot, Bingbot, and OAI-SearchBot. This update does not change GPTBot/training crawler permissions. The error page is marked `noindex` and excluded from the sitemap.
+
+These changes cannot guarantee indexing, AI citations, rankings, or rich results. Google does not require special AI-search markup; no FAQ rich-result eligibility is claimed. References: [Google AI search guidance](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide), [ProfilePage documentation](https://developers.google.com/search/docs/appearance/structured-data/profile-page), and [OpenAI crawler documentation](https://developers.openai.com/api/docs/bots).
+
+After verifying site ownership, submit `https://muhammed-hashir-nihal-portfolio.netlify.app/sitemap.xml` through Google Search Console and Bing Webmaster Tools, and inspect the homepage and `/profile/`. Submission is an owner-account step, not performed by this build. Keep the same public name and portfolio link on LinkedIn and GitHub. Do not publish verification tokens or claim indexing before checking those services.
+
 ## Deployment
 
 [netlify.toml](netlify.toml) runs `npm run build` and publishes only `public`. Headers are generated into `public/_headers`, including hash-based JSON-LD CSP permissions. There are no external font or analytics requests.

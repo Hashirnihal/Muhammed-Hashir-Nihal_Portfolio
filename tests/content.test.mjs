@@ -1,11 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { profile, projects, selectedProjects, categories, awards } from '../content/portfolio.mjs';
+import { createHash } from 'node:crypto';
+import { profile, projects, selectedProjects, categories, awards, profileAnswers } from '../content/portfolio.mjs';
 import { validateContent } from '../scripts/validate.mjs';
 import { escape, projectPage, recognitionPage, resumePage } from '../scripts/components.mjs';
 
-const content = { profile, projects, categories, awards };
+const content = { profile, projects, categories, awards, profileAnswers };
 test('invalid content fails the build rather than creating broken or unsafe pages', () => {
   assert.doesNotThrow(() => validateContent(content));
   const invalid = (patch) => ({ ...content, projects: [{ ...projects[0], ...patch }] });
@@ -17,6 +18,70 @@ test('invalid content fails the build rather than creating broken or unsafe page
   assert.throws(() => validateContent(invalid({ summary: 'INTERNAL_BASE_URL is private configuration' })), /internal/);
   assert.throws(() => validateContent({ ...content, awards: [{ ...awards[0], photo: '/assets/award.jpg', photoAlt: '' }] }), /alt text/);
   assert.throws(() => validateContent({ ...content, awards: [{ ...awards[0], source: 'javascript:alert(1)' }] }), /HTTPS/);
+  assert.throws(() => validateContent({ ...content, profileAnswers: [{ ...profileAnswers[0], answer: '' }] }), /question, answer, and source/);
+  assert.throws(() => validateContent({ ...content, profileAnswers: [{ ...profileAnswers[0], links: [{ url: 'javascript:alert(1)' }] }] }), /HTTPS/);
+});
+
+test('published pages have connected identity metadata, canonical URLs, and permitted JSON-LD hashes', async () => {
+  const sitemap = await readFile(new URL('../public/sitemap.xml', import.meta.url), 'utf8');
+  const headers = await readFile(new URL('../public/_headers', import.meta.url), 'utf8');
+  assert.ok(sitemap.includes(`${profile.url}/profile/`));
+  assert.ok(!sitemap.includes('/404.html'));
+  const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(match => match[1]);
+  assert.equal(new Set(urls).size, urls.length);
+  for (const url of urls) {
+    const path = new URL(url).pathname;
+    const html = await readFile(new URL(`../public${path}index.html`, import.meta.url), 'utf8');
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`), url);
+    assert.ok(html.includes('<meta name="robots" content="index, follow, max-image-preview:large">'), url);
+    const raw = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(raw, `Missing structured data: ${url}`);
+    const data = JSON.parse(raw);
+    assert.equal(data['@context'], 'https://schema.org');
+    const person = data['@graph'].find(node => node['@type'] === 'Person');
+    const website = data['@graph'].find(node => node['@type'] === 'WebSite');
+    const page = data['@graph'].find(node => ['WebPage', 'ProfilePage'].includes(node['@type']));
+    assert.equal(person.name, profile.fullName);
+    assert.deepEqual(person.sameAs, [profile.linkedin, profile.github]);
+    assert.equal(page.url, url);
+    assert.equal(page['@id'], `${url}#webpage`);
+    assert.equal(page.about['@id'], person['@id']);
+    assert.equal(page.isPartOf['@id'], website['@id']);
+    assert.ok(html.includes(`<title>${escape(page.name)}</title>`));
+    assert.ok(html.includes(`<meta property="og:title" content="${escape(page.name)}">`));
+    assert.ok(html.includes(`<meta name="twitter:description" content="${escape(page.description)}">`));
+    if (path === '/' || path === '/profile/') {
+      assert.equal(page['@type'], 'ProfilePage');
+      assert.equal(page.mainEntity['@id'], person['@id']);
+    }
+    const hash = createHash('sha256').update(raw).digest('base64');
+    assert.ok(headers.includes(`'sha256-${hash}'`), `JSON-LD blocked by CSP: ${url}`);
+  }
+  const missing = await readFile(new URL('../public/404.html', import.meta.url), 'utf8');
+  assert.ok(missing.includes('content="noindex, follow"'));
+});
+
+test('answer content and the optional source index expose real sources without restricting crawlers', async () => {
+  const html = await readFile(new URL('../public/profile/index.html', import.meta.url), 'utf8');
+  const index = await readFile(new URL('../public/llms.txt', import.meta.url), 'utf8');
+  const robots = await readFile(new URL('../public/robots.txt', import.meta.url), 'utf8');
+  assert.match(robots, /User-agent: \*\nAllow: \//);
+  assert.ok(!/^Disallow:|GPTBot|OAI-SearchBot/m.test(robots), 'Keep the existing wildcard crawler policy unchanged');
+  assert.ok(robots.includes(`Sitemap: ${profile.url}/sitemap.xml`));
+  for (const answer of profileAnswers) {
+    assert.ok(html.includes(`<h2>${escape(answer.question)}</h2>`));
+    assert.ok(html.includes(`<p>${escape(answer.answer)}</p>`));
+    for (const link of answer.links) {
+      const href = link.url.startsWith(`${profile.url}/`) ? link.url.slice(profile.url.length) : link.url;
+      assert.ok(html.includes(`href="${escape(href)}"`));
+      if (!link.url.startsWith(profile.url)) assert.ok(index.includes(`](${link.url})`));
+    }
+  }
+  for (const match of index.matchAll(/\]\((https:\/\/[^)]+)\)/g)) {
+    if (!match[1].startsWith(profile.url)) continue;
+    const path = new URL(match[1]).pathname;
+    await readFile(new URL(`../public${path}index.html`, import.meta.url));
+  }
 });
 
 test('editorial input is escaped and absent evidence does not become a fake link', () => {

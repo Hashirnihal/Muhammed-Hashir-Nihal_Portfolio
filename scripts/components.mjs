@@ -1,4 +1,4 @@
-import { profile, projects, selectedProjects, timeline, skills, awards, principles, foundations, resume } from '../content/portfolio.mjs';
+import { profile, projects, selectedProjects, timeline, skills, awards, principles, foundations, resume, profileAnswers } from '../content/portfolio.mjs';
 
 export function escape(value) {
   return String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -53,23 +53,53 @@ function footer() {
   return `<footer class="site-footer container"><div class="footer-top"><a class="wordmark" href="/" aria-label="Hashir Nihal home"><img class="monogram" src="/favicon.svg?v=h1" width="44" height="44" alt=""></a><p>Engineering with intent. Growing with curiosity.</p><a class="text-link" href="#main">Back to top ${icon('arrow', 'up-arrow')}</a></div><div class="footer-bottom"><p>&copy; ${new Date().getFullYear()} ${escape(profile.fullName)}</p><p>${escape(profile.disclaimer)}</p></div></footer><p id="global-status" class="toast" role="status" aria-live="polite"></p>`;
 }
 
-export function layout({ title, description = profile.summary, path = '/', body, home = false }) {
+export function layout({ title, description = profile.bio, path = '/', body, home = false, indexable = true, citations = [] }) {
   const url = `${profile.url}${path}`;
-  const json = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Person', name: profile.fullName, alternateName: profile.name, jobTitle: profile.role, url: profile.url, worksFor: { '@type': 'Organization', name: 'ABB' }, sameAs: [profile.linkedin], image: `${profile.url}/assets/hashir-960.webp` }).replace(/</g, '\\u003c');
+  const pageTitle = home ? `${profile.fullName} | ${profile.role} at ${profile.organization}` : `${title} | ${profile.fullName}`;
+  const personId = `${profile.url}/#person`;
+  const websiteId = `${profile.url}/#website`;
+  const isProfile = home || path === '/profile/';
+  const graph = [
+    {
+      '@type': 'Person', '@id': personId, name: profile.fullName, alternateName: profile.name,
+      jobTitle: profile.role, description: profile.bio, url: `${profile.url}/`, image: `${profile.url}/assets/hashir-960.webp`,
+      worksFor: { '@type': 'Organization', name: profile.organization },
+      workLocation: { '@type': 'Place', name: profile.location },
+      sameAs: [profile.linkedin, profile.github],
+      knowsAbout: [...new Set(skills.flatMap(skill => skill.items))],
+      alumniOf: foundations.map(item => ({ '@type': 'EducationalOrganization', name: item.place })),
+      award: awards.filter(award => ['pinnacle', 'rising-star'].includes(award.id)).map(award => `${award.title}, ${award.label}`)
+    },
+    {
+      '@type': 'WebSite', '@id': websiteId, url: `${profile.url}/`, name: `${profile.fullName} - Portfolio`,
+      inLanguage: 'en', publisher: { '@id': personId }
+    },
+    {
+      '@type': isProfile ? 'ProfilePage' : 'WebPage', '@id': `${url}#webpage`, url,
+      name: pageTitle, description, inLanguage: 'en', isPartOf: { '@id': websiteId },
+      about: { '@id': personId }, author: { '@id': personId },
+      ...(isProfile ? { mainEntity: { '@id': personId } } : {}),
+      ...(citations.length ? { citation: citations } : {})
+    }
+  ];
+  const json = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101216"><meta name="color-scheme" content="dark light">
-  <title>${escape(title)} | Hashir Nihal</title><meta name="description" content="${escape(description)}">
+  <title>${escape(pageTitle)}</title><meta name="description" content="${escape(description)}">
+  <meta name="author" content="${escape(profile.fullName)}">
+  <meta name="robots" content="${indexable ? 'index, follow, max-image-preview:large' : 'noindex, follow'}">
   <link rel="canonical" href="${url}">
-  <meta property="og:type" content="website"><meta property="og:title" content="${escape(title)} | Hashir Nihal"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${profile.url}/assets/social-card.png"><meta property="og:image:alt" content="Hashir Nihal - Software Engineer. Frontend, AI innovation, and design systems."><meta name="twitter:card" content="summary_large_image">
+  <meta property="og:type" content="${isProfile ? 'profile' : 'website'}"><meta property="og:site_name" content="${escape(profile.fullName)}"><meta property="og:title" content="${escape(pageTitle)}"><meta property="og:description" content="${escape(description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${profile.url}/assets/social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Muhammed Hashir Nihal - Software Engineer at ABB. Frontend, AI innovation, and design systems.">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(pageTitle)}"><meta name="twitter:description" content="${escape(description)}"><meta name="twitter:image" content="${profile.url}/assets/social-card.png"><meta name="twitter:image:alt" content="Muhammed Hashir Nihal - Software Engineer at ABB">
   <link rel="icon" href="/assets/favicon-32.png?v=h1" type="image/png" sizes="32x32">
   <link rel="icon" href="/favicon.svg?v=h1" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png?v=h1" sizes="180x180">
   <link rel="stylesheet" href="/styles.css">
   <script src="/theme.js"></script><script src="/app.js" defer></script>
-  <script type="application/ld+json">${json}</script>
+${indexable ? `<script type="application/ld+json">${json}</script>` : ''}
 </head>
 <body>${header(home)}<main id="main" tabindex="-1">${body}</main>${footer()}</body></html>`;
 }
@@ -108,7 +138,7 @@ export function homePage() {
 
   <section id="about" class="section container about-section">
     <div>${sectionHeading('About', 'Engineering for the next developer.')}<details class="working-principles"><summary>How I work</summary>${principles.map(item => `<p><strong>${escape(item.title)}</strong><br>${escape(item.text)}</p>`).join('')}</details></div>
-    <div class="about-copy">${profile.about.map(text => `<p>${escape(text)}</p>`).join('')}<div class="about-links">${external(profile.linkedin, 'Connect on LinkedIn')}<a class="text-link" href="/resume/">View career summary ${icon('arrow')}</a></div></div>
+    <div class="about-copy">${profile.about.map(text => `<p>${escape(text)}</p>`).join('')}<div class="about-links">${external(profile.linkedin, 'Connect on LinkedIn')}<a class="text-link" href="/resume/">View career summary ${icon('arrow')}</a><a class="text-link" href="/profile/">Profile &amp; answers ${icon('arrow')}</a></div></div>
   </section>
 
   <section id="work" class="section container">
@@ -154,7 +184,18 @@ export function projectPage(project) {
       <section id="approach"><p class="eyebrow">03 / APPROACH</p><h2>Engineering choices</h2>${project.approach.map((item, i) => `<article class="approach-step"><span>0${i + 1}</span><div><h3>${escape(item.title)}</h3><p>${escape(item.text)}</p></div></article>`).join('')}</section>
       <section id="outcome"><p class="eyebrow">04 / RESULT</p><h2>The result</h2><p>${escape(project.outcome)}</p>${project.links.length ? `<div id="evidence" class="source-links">${project.links.map(link => external(link.url, link.label)).join('')}</div>` : ''}<div class="discussion-note">${icon('people')}<div><h3>Happy to talk through this project.</h3><p>${escape(project.discussion)}</p><a class="text-link" href="mailto:${profile.email}?subject=${encodeURIComponent(`Let's discuss ${project.title}`)}">Let's discuss it ${icon('diagonal')}</a></div></div></section>
     </div></div><div class="case-return"><a class="button secondary" href="/#work">${icon('arrow', 'back-arrow')} Back to selected work</a><a class="button primary" href="/#contact">Let's connect ${icon('diagonal')}</a></div></div>`;
-  return layout({ title: project.title, description: project.summary, path: `/projects/${project.id}/`, body });
+  return layout({ title: project.title, description: project.summary, path: `/projects/${project.id}/`, body, citations: project.links.filter(link => !link.url.startsWith(profile.url)).map(link => link.url) });
+}
+
+export function profilePage() {
+  const answerLink = link => link.url.startsWith(`${profile.url}/`)
+    ? `<a class="text-link" href="${escape(link.url.slice(profile.url.length))}">${escape(link.label)} ${icon('arrow')}</a>`
+    : external(link.url, link.label);
+  return layout({
+    title: 'Profile & answers', description: profile.bio, path: '/profile/',
+    citations: [...new Set(profileAnswers.flatMap(answer => answer.links.map(link => link.url)).filter(url => !url.startsWith(profile.url)))],
+    body: `<div class="container standalone-page resume-page profile-page"><a class="back-link" href="/">${icon('arrow', 'back-arrow')} Back to portfolio</a><p class="eyebrow">PROFILE &amp; ANSWERS</p><h1>${escape(profile.fullName)}<span class="accent">.</span></h1><p class="page-intro">${escape(profile.bio)}</p><p>Also known as ${escape(profile.name)}. The answers below link to career details, original recognition posts, and published research.</p>${profileAnswers.map(answer => `<section id="${answer.id}"><h2>${escape(answer.question)}</h2><p>${escape(answer.answer)}</p><div class="source-links">${answer.links.map(answerLink).join('')}</div></section>`).join('')}<a class="button primary" href="/#contact">Get in touch ${icon('arrow')}</a></div>`
+  });
 }
 
 export function recognitionPage() {
@@ -174,5 +215,5 @@ export function demoPage() {
 }
 
 export function notFoundPage() {
-  return layout({ title: 'Page not found', path: '/404.html', body: `<section class="container error-page"><p class="eyebrow">404 / A DIFFERENT DIRECTION</p><h1>This page isn't here.</h1><p>The link may have changed. Your next stop can still be a good one.</p><a class="button primary" href="/">Back to portfolio ${icon('arrow')}</a><a class="text-link" href="/#work">Explore the work ${icon('diagonal')}</a></section>` });
+  return layout({ title: 'Page not found', description: 'This portfolio page could not be found. Return to the homepage or explore selected work.', path: '/404.html', indexable: false, body: `<section class="container error-page"><p class="eyebrow">404 / A DIFFERENT DIRECTION</p><h1>This page isn't here.</h1><p>The link may have changed. Your next stop can still be a good one.</p><a class="button primary" href="/">Back to portfolio ${icon('arrow')}</a><a class="text-link" href="/#work">Explore the work ${icon('diagonal')}</a></section>` });
 }

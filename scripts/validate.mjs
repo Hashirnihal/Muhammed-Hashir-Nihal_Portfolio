@@ -1,4 +1,4 @@
-export function validateContent({ profile, projects, categories, awards }) {
+export function validateContent({ profile, projects, categories, awards, profileAnswers }) {
   const ids = new Set();
   const categoryIds = new Set(categories.map(category => category.id));
   if (!/^https:\/\//.test(profile.url)) throw new Error('The production URL must use HTTPS.');
@@ -20,7 +20,16 @@ export function validateContent({ profile, projects, categories, awards }) {
     if (award.photo && (!/^\/assets\/[a-z0-9-]+\.(webp|png|jpe?g)$/.test(award.photo) || !award.photoAlt)) throw new Error('Award photos require a local asset and descriptive alt text.');
     if (award.source && new URL(award.source).protocol !== 'https:') throw new Error('Award source links must use HTTPS.');
   }
-  const publicText = JSON.stringify({ profile, projects, awards });
+  const answerIds = new Set();
+  for (const answer of profileAnswers) {
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(answer.id) || answerIds.has(answer.id)) throw new Error(`Invalid or duplicate profile answer ID: ${answer.id}`);
+    answerIds.add(answer.id);
+    if (!answer.question?.trim() || !answer.answer?.trim() || !answer.links.length) throw new Error(`Profile answer ${answer.id} needs a question, answer, and source.`);
+    for (const link of answer.links) {
+      if (new URL(link.url).protocol !== 'https:') throw new Error('Profile source links must use HTTPS.');
+    }
+  }
+  const publicText = JSON.stringify({ profile, projects, awards, profileAnswers });
   if (/\b[A-Z][A-Z0-9_]*(?:BASE_URL|API_KEY|ACCESS_TOKEN|PASSWORD)\b|https?:\/\/(?:[\w-]+\.)+(?:internal|corp)\b/.test(publicText)) {
     throw new Error('Public content contains an internal configuration or implementation identifier. Remove it before building.');
   }
