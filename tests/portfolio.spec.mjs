@@ -15,6 +15,20 @@ test('selected work is concise with expandable experience and an immediate conta
   await expect(page).toHaveURL(/#contact$/);
 });
 
+test('project shortcuts support keyboard navigation to visible selected work', async ({ page }) => {
+  await page.goto('/');
+  const index = page.getByRole('navigation', { name: 'Explore selected projects' });
+  for (const project of selectedProjects.slice(0, 3)) {
+    const shortcut = index.getByRole('link', { name: project.title, exact: true });
+    await shortcut.focus();
+    await shortcut.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`#project-${project.id}$`));
+    const card = page.locator(`#project-${project.id}`);
+    await expect(card).toBeInViewport();
+    await expect(card.getByRole('heading', { name: project.title, exact: true })).toBeVisible();
+  }
+});
+
 test('pattern lab combines search and status with accessible empty-state recovery', async ({ page }) => {
   await page.goto('/demo/');
   const rows = page.locator('[data-demo-row]:visible');
@@ -224,7 +238,7 @@ test('core content, case studies and resume remain usable without JavaScript', a
   await expect(page).toHaveURL('http://127.0.0.1:4186/resume/');
   await page.goBack();
   await page.getByRole('link', { name: 'Back to portfolio', exact: true }).click();
-  await page.getByRole('link', { name: 'Arcadia MCP Server', exact: true }).click();
+  await page.locator('#project-arcadia-mcp').getByRole('link', { name: 'Arcadia MCP Server', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'My role', exact: true })).toBeVisible();
   await page.goto('http://127.0.0.1:4186/demo/');
   await expect(page.locator('[data-demo-row]:visible')).toHaveCount(6);

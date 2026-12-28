@@ -2,6 +2,8 @@
 
 A dark-first, responsive portfolio covering enterprise frontend development, AI innovation, design systems, UX engineering, leadership, and recognition.
 
+The engineering-studio visual direction combines warm graphite and mint, editorial typography, an original full-colour portrait composition, and custom SVG project illustrations. Illustrations are decorative concepts, not product screenshots. Keyboard-accessible project shortcuts provide a quick route to selected work. The redesign preserves the optimized profile copy, case studies, evidence, and search metadata.
+
 **Live:** https://muhammed-hashir-nihal-portfolio.netlify.app/
 
 ## Architecture

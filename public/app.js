@@ -18,7 +18,7 @@ const themeToggle = document.querySelector('.theme-toggle');
 function syncThemeLabel() {
   const light = document.documentElement.dataset.theme === 'light';
   themeToggle.setAttribute('aria-label', `Switch to ${light ? 'dark' : 'light'} theme`);
-  document.querySelector('meta[name="theme-color"]').content = light ? '#f7f8fa' : '#101216';
+  document.querySelector('meta[name="theme-color"]').content = light ? '#f4f3eb' : '#111612';
 }
 syncThemeLabel();
 themeToggle.hidden = false;
