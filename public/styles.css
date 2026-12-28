@@ -270,10 +270,8 @@
   .contact-aside { display: flex; flex-direction: column; gap: 13px; min-width: 225px; padding-top: 7px; align-self: flex-end; }
   .contact-aside p { font-size: 13px; margin-top: 4px; }
   .site-footer { padding-block: 35px 28px; }
-  .footer-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .footer-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-bottom: 22px; }
   .footer-top p { color: var(--muted); font-size: 13px; }
-  .footer-signature { font-size: clamp(42px, 10.2vw, 146px); font-weight: 650; line-height: 1.2; letter-spacing: -.07em; color: var(--muted); padding-block: 30px 22px; white-space: nowrap; }
-  .footer-signature span { color: var(--accent); }
   .footer-bottom { padding-top: 22px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 55px; color: var(--subtle); font-size: 12px; }
   .footer-bottom p:first-child { flex-shrink: 0; }
   .footer-bottom p:last-child { max-width: 650px; }
@@ -528,7 +526,6 @@
     .footer-top { flex-wrap: wrap; }
     .footer-top p { order: 3; width: 100%; }
     .footer-top .text-link { font-size: 13px; }
-    .footer-signature { font-size: 11.4vw; padding-block: 25px 20px; }
     .footer-bottom { flex-direction: column; gap: 12px; font-size: 12px; }
     .toast { font-size: 13px; padding: 15px 18px; bottom: 16px; }
     dialog { padding: 54px 24px 25px; max-height: calc(100dvh - 30px); }

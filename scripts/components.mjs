@@ -50,7 +50,7 @@ function header(home) {
 }
 
 function footer() {
-  return `<footer class="site-footer container"><div class="footer-top"><a class="wordmark" href="/" aria-label="Hashir Nihal home"><img class="monogram" src="/favicon.svg?v=h1" width="44" height="44" alt=""></a><p>Engineering with intent. Growing with curiosity.</p><a class="text-link" href="#main">Back to top ${icon('arrow', 'up-arrow')}</a></div><div class="footer-signature" aria-hidden="true">HASHIR NIHAL<span>.</span></div><div class="footer-bottom"><p>&copy; ${new Date().getFullYear()} ${escape(profile.fullName)}</p><p>${escape(profile.disclaimer)}</p></div></footer><p id="global-status" class="toast" role="status" aria-live="polite"></p>`;
+  return `<footer class="site-footer container"><div class="footer-top"><a class="wordmark" href="/" aria-label="Hashir Nihal home"><img class="monogram" src="/favicon.svg?v=h1" width="44" height="44" alt=""></a><p>Engineering with intent. Growing with curiosity.</p><a class="text-link" href="#main">Back to top ${icon('arrow', 'up-arrow')}</a></div><div class="footer-bottom"><p>&copy; ${new Date().getFullYear()} ${escape(profile.fullName)}</p><p>${escape(profile.disclaimer)}</p></div></footer><p id="global-status" class="toast" role="status" aria-live="polite"></p>`;
 }
 
 export function layout({ title, description = profile.bio, path = '/', body, home = false, indexable = true, citations = [] }) {
