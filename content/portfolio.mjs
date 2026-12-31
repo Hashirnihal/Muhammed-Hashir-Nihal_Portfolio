@@ -164,7 +164,8 @@ const additionalProjects = [
 ].map(([id, title, summary, category]) => ({
   id, title, summary, category, label: category === 'research' ? 'Academic project' : 'Additional experience',
   period: '', role: category === 'research' ? 'Academic project contributor' : 'Frontend engineer',
-  featured: false, icon: 'grid', tone: 'blue', tags: [], links: []
+  featured: false, highlighted: ['aad', 'datalyzer', 'model-fabric', 'certificate-management', 'job-fraud-detection'].includes(id),
+  icon: 'grid', tone: 'blue', tags: [], links: []
 }));
 
 export const projects = [...selectedProjects, ...additionalProjects];

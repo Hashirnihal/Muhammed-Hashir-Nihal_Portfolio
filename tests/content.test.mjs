@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { profile, projects, selectedProjects, categories, awards, profileAnswers } from '../content/portfolio.mjs';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { profile, projects, selectedProjects, categories, awards, profileAnswers, resume, timeline, foundations } from '../content/portfolio.mjs';
 import { validateContent } from '../scripts/validate.mjs';
 import { escape, projectPage, recognitionPage, resumePage } from '../scripts/components.mjs';
 
@@ -118,5 +119,42 @@ test('build emits real resume bytes, complete case studies and a route sitemap',
     assert.ok(html.includes(escape(project.summary)));
     if (selectedProjects.includes(project)) assert.ok(html.includes(escape(project.outcome)));
     assert.ok(!html.includes('tel:'));
+  }
+});
+
+test('the readable two-page PDF matches the site identity, career dates and resume content', async () => {
+  const bytes = await readFile(new URL('../public/assets/Hashir-Nihal-Resume.pdf', import.meta.url));
+  const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: true });
+  try {
+    const pdf = await task.promise;
+    assert.equal(pdf.numPages, 2);
+    const pages = [];
+    for (let number = 1; number <= pdf.numPages; number++) {
+      const page = await pdf.getPage(number);
+      const content = await page.getTextContent();
+      const items = content.items.filter(item => 'str' in item && item.str.trim());
+      assert.ok(items.length > 0, `Page ${number} must contain readable text`);
+      for (const item of items) {
+        const [, , right, top] = page.view;
+        const x = item.transform[4];
+        const y = item.transform[5];
+        assert.ok(x >= 0 && x + item.width <= right + 1 && y >= 0 && y + item.height <= top + 1, `Clipped PDF text: ${item.str}`);
+      }
+      pages.push(items.map(item => item.str).join(' ').replace(/\s+/g, ' '));
+    }
+    const text = pages.join(' ');
+    assert.ok(pages[0].startsWith(profile.fullName));
+    assert.ok(text.includes(`${profile.role} at ${profile.organization}`));
+    for (const job of timeline.filter(item => ['2025', '2024'].includes(item.id))) {
+      assert.ok(text.includes(job.role.replace(', ', ' | ')), job.role);
+      assert.ok(text.includes(job.period), job.period);
+      assert.ok(resumePage().includes(job.period), `Online resume date mismatch: ${job.period}`);
+    }
+    for (const value of [resume.summary, ...resume.highlights, ...resume.leadership, resume.publication, ...awards.map(award => award.resumeLabel), ...foundations.flatMap(item => [item.title, item.place, item.date])]) {
+      assert.ok(text.includes(value), `Missing PDF content: ${value}`);
+      assert.ok(resumePage().includes(escape(value)), `Missing online resume content: ${value}`);
+    }
+  } finally {
+    await task.destroy();
   }
 });

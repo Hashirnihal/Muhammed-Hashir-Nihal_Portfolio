@@ -11,6 +11,16 @@ test('selected work is concise with expandable experience and an immediate conta
   await expect(page.locator('.project-toolbar')).toHaveCount(0);
   await page.locator('.additional-work summary').click();
   await expect(page.locator('.additional-work li:visible')).toHaveCount(projects.length - selectedProjects.length);
+  await expect(page.locator('.additional-work').getByRole('link')).toHaveCount(5);
+  for (const project of projects.filter(project => project.highlighted)) {
+    await expect(page.locator('.additional-work').getByRole('link', { name: project.title, exact: true })).toHaveAttribute('href', `/projects/${project.id}/`);
+  }
+  const notes = page.locator('.additional-work-notes');
+  await expect(notes.getByRole('link')).toHaveCount(0);
+  for (const project of projects.filter(project => !project.featured && !project.highlighted)) {
+    await expect(notes).toContainText(project.title);
+    await expect(notes).toContainText(project.summary);
+  }
   await page.getByRole('link', { name: 'Discuss a project', exact: true }).click();
   await expect(page).toHaveURL(/#contact$/);
 });
@@ -101,6 +111,12 @@ test('PDF download is real and download failures show a recovery route', async (
   expect(download.suggestedFilename()).toBe('Hashir-Nihal-Resume.pdf');
   expect(await download.failure()).toBeNull();
   await expect(downloadLink).not.toHaveAttribute('aria-busy', 'true');
+  await page.getByRole('link', { name: 'Read resume online', exact: true }).click();
+  await expect(page).toHaveURL(/\/resume\/$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Muhammed Hashir Nihal.');
+  await expect(page.getByRole('heading', { name: 'Software Engineer, ABB', exact: true })).toBeVisible();
+  await expect(page.locator('.resume-page')).toContainText('July 2025 - present');
+  await page.goBack();
   await page.route('**/assets/Hashir-Nihal-Resume.pdf', route => route.fulfill({ status: 503, contentType: 'text/plain', body: 'Unavailable' }));
   await downloadLink.click();
   await expect(page.locator('#global-status')).toContainText('could not be downloaded');
@@ -176,13 +192,15 @@ test('recruiter view keeps location, readable labels, and a compact mobile page'
 });
 
 test('light and dark UI and a representative case study pass automated accessibility checks', async ({ page }) => {
+  test.setTimeout(60000);
   await page.goto('/');
+  await page.locator('.additional-work summary').click();
   for (const theme of ['dark', 'light']) {
     if (theme === 'light') await page.getByRole('button', { name: 'Switch to light theme' }).click();
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(results.violations, JSON.stringify(results.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) })))).toEqual([]);
   }
-  for (const route of ['/projects/arcadia-mcp/', '/demo/', '/recognition/', '/profile/']) {
+  for (const route of ['/projects/arcadia-mcp/', '/demo/', '/recognition/', '/profile/', '/resume/']) {
     await page.goto(route);
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
     expect(results.violations, route).toEqual([]);

@@ -41,7 +41,7 @@ for (const [path, html] of pages) {
   await writeFile(destination, html, 'utf8');
 }
 
-const pdf = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `${profile.name} - Software Engineer`, Author: profile.fullName, Subject: 'Public professional profile' } });
+const pdf = new PDFDocument({ size: 'A4', margin: 48, info: { Title: `${profile.fullName} - ${profile.role}`, Author: profile.fullName, Subject: 'Public professional profile' } });
 const stream = createWriteStream(resolve(output, 'assets', 'Hashir-Nihal-Resume.pdf'));
 pdf.pipe(stream);
 const color = '#1c2633';
@@ -52,8 +52,8 @@ function paragraph(text, options = {}) {
   pdf.font('Helvetica').fontSize(9.5).fillColor('#334155').text(text, { lineGap: 2, ...options }).moveDown(0.4);
 }
 function bullet(text) { paragraph(`- ${text}`); }
-pdf.font('Helvetica-Bold').fontSize(27).fillColor(color).text(profile.name);
-paragraph('Software Engineer at ABB | Frontend, AI Innovation & Design Systems');
+pdf.font('Helvetica-Bold').fontSize(27).fillColor(color).text(profile.fullName);
+paragraph(`${profile.role} at ${profile.organization} | Frontend, AI Innovation & Design Systems`);
 paragraph(`${profile.location} | ${profile.email}`);
 paragraph(profile.linkedin, { link: profile.linkedin });
 heading('PROFILE');
@@ -67,7 +67,7 @@ paragraph('July 2024 - June 2025 | Angular, Angular Material, and frontend devel
 heading('EDUCATION');
 foundations.forEach(item => paragraph(`${item.title} | ${item.place} | ${item.date}`));
 pdf.addPage();
-pdf.font('Helvetica-Bold').fontSize(19).fillColor(color).text(`${profile.name} | Continued`);
+pdf.font('Helvetica-Bold').fontSize(19).fillColor(color).text(`${profile.fullName} | Continued`);
 heading('TECHNICAL SKILLS');
 skills.forEach(skill => paragraph(`${skill.title}: ${skill.items.join(', ')}`));
 heading('LEADERSHIP & COLLABORATION');

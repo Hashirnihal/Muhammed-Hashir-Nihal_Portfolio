@@ -212,6 +212,9 @@
   .additional-work li { padding-block: 17px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 2fr; gap: 24px; font-size: 14px; }
   .additional-work a, .recognition-notes a { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
   .additional-work span { color: var(--muted); }
+  .additional-work-label { margin-block: 24px 8px; }
+  .additional-work .additional-work-notes li { display: block; padding-block: 9px; font-size: 13px; color: var(--muted); }
+  .additional-work-notes strong { color: var(--text); font-weight: 500; }
   .work-actions { display: flex; flex-wrap: wrap; gap: 14px 25px; align-items: center; padding-top: 28px; }
   .work-actions p { width: 100%; color: var(--muted); font-size: 13px; }
 

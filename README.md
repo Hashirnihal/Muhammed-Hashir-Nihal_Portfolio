@@ -18,11 +18,11 @@ The existing vanilla HTML/CSS/JavaScript architecture is preserved. A small Node
 - [public/theme.js](public/theme.js): early theme restoration to avoid a theme flash.
 - [tests](tests): content validation and Playwright browser/accessibility regression tests.
 
-Build-only dependencies: Sharp for images and PDFKit for the resume. Playwright and axe are development/testing tools. Content and case studies remain accessible without JavaScript.
+Build-only dependencies: Sharp for images and PDFKit for the resume. Playwright, axe, and PDF.js are development/testing tools. Content and case studies remain accessible without JavaScript.
 
 ## Setup and preview
 
-Use Node.js 22 or later.
+Use Node.js 22.13 or later (required by the PDF-content checks).
 
 ```powershell
 npm ci
@@ -47,7 +47,7 @@ Update [content/portfolio.mjs](content/portfolio.mjs), then build.
 
 Six selected projects have a problem, role, engineering approach, result, and optional public evidence links. Additional experience uses concise summaries. Stable route IDs preserve existing bookmarks while visible enterprise titles use general descriptions. Use HTTPS evidence links only. Do not add inferred metrics, historical decisions, or release-completion claims.
 
-The home page has five main sections: About, Work, Experience (including recognition), Skills, and Contact. Six selected projects are expanded on desktop; mobile starts with three and a native disclosure for the other three. Other experience is a collapsible one-line list. Without JavaScript, all six selected cards remain visible. Skills and timeline tabs wrap on mobile and support arrow keys, Home, and End.
+The home page has five main sections: About, Work, Experience (including recognition), Skills, and Contact. Six selected projects are expanded on desktop; mobile starts with three and a native disclosure for the other three. More experience links five approved projects (`highlighted` in the content source); the remaining contributions keep their summaries as compact, unlinked entries. Existing project URLs and sitemap entries remain available. Without JavaScript, all six selected cards remain visible. Skills and timeline tabs wrap on mobile and support arrow keys, Home, and End.
 
 The `/demo/` page is an original, interactive component dashboard with explicitly fictional data, search, a status filter, and empty-state recovery. It is not an ABB interface. All rows remain readable without JavaScript.
 
@@ -74,7 +74,7 @@ The custom H monogram uses a geometric letterform with a lime diagonal detail. T
 
 The build creates [public/assets/Hashir-Nihal-Resume.pdf](public/assets/Hashir-Nihal-Resume.pdf) and a readable `/resume/` page from the same public profile. This is a new portfolio-generated resume, not a copy of the old Google Drive document. Public contact information is limited to email and LinkedIn, as requested.
 
-Edit the `resume`, `skills`, `awards`, and `foundations` exports to update it. Check the PDF's pagination after substantial changes. The tests currently require a two-page document.
+Edit the `resume`, `skills`, `awards`, and `foundations` exports to update it. The hero offers a visible "Read resume online" alternative alongside the PDF download. Both formats use the full name. Tests parse the actual PDF, require two readable pages without clipped text, and compare career dates, highlights, awards, publication, and education against the site content. Check the rendered PDF after substantial changes.
 
 ## Public disclosure and content accuracy
 
